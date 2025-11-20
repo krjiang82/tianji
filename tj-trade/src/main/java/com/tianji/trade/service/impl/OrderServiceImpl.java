@@ -280,7 +280,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         if (order == null) {
             return;
         }
-        // 3.判断订单所属用户与当前登录用户是否一致
+        // 3.判断订单所属用户与当前登录用户是否一致,要用equals判断
         if(!userId.equals(order.getUserId())){
             // 不一致，说明不是当前用户的订单，结束
             throw new BadRequestException("不能删除他人订单");
