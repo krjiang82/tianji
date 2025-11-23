@@ -8,7 +8,7 @@ spring:
   application:
     name: course-service
   main:
-    allow-circular-references: true
+    allow-circular-references: true #允许循环依赖
   cloud:
     nacos:
       config:
@@ -35,6 +35,6 @@ tj:
     enableResponseWrap: true
   auth:
     resource:
-      enable: false
+      enable: false #关闭资源权限校验功能
   jdbc:
     database: tj_course
