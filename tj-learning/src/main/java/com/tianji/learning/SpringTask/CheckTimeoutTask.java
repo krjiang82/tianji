@@ -1,8 +1,6 @@
 package com.tianji.learning.SpringTask;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.tianji.common.exceptions.DbException;
-import com.tianji.common.utils.CollUtils;
 import com.tianji.common.utils.UserContext;
 import com.tianji.learning.domain.po.LearningLesson;
 import com.tianji.learning.enums.LessonStatus;
@@ -25,7 +23,7 @@ public class CheckTimeoutTask {
     @Scheduled(initialDelay = 5000, fixedRate = 60000)
     public void checkTimeout() {
         LocalDateTime now = LocalDateTime.now();
-        log.info("定时检查课表中的课程是否过期：{}", now);
+        log.info("定时检查用户：{}课表中的课程是否过期：{}",UserContext.getUser(), now);
         //查询所有状态为未过期的课程
         List<LearningLesson> lists = learningLessonService.list
                 (new QueryWrapper<LearningLesson>().ne("status", LessonStatus.EXPIRED));

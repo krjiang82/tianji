@@ -10,7 +10,8 @@ import com.tianji.api.dto.IdAndNumDTO;
 import com.tianji.api.dto.course.CataSimpleInfoDTO;
 import com.tianji.api.dto.course.CourseFullInfoDTO;
 import com.tianji.api.dto.course.CourseSimpleInfoDTO;
-import com.tianji.common.domain.dto.IdNameDTO;
+import com.tianji.common.autoconfigure.mq.RabbitMqHelper;
+import com.tianji.common.constants.MqConstants;
 import com.tianji.common.domain.dto.PageDTO;
 import com.tianji.common.domain.query.PageQuery;
 import com.tianji.common.exceptions.BadRequestException;
@@ -26,6 +27,7 @@ import com.tianji.learning.enums.LessonStatus;
 import com.tianji.learning.enums.PlanStatus;
 import com.tianji.learning.mapper.LearningLessonMapper;
 import com.tianji.learning.mapper.LearningRecordMapper;
+import com.tianji.learning.mq.message.SignInMessage;
 import com.tianji.learning.service.ILearningLessonService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -52,6 +54,8 @@ public class ILearningLessonServiceImpl extends ServiceImpl<LearningLessonMapper
     private final LearningRecordMapper recordMapper;
 
     private final CatalogueClient catalogueClient;
+
+    private final RabbitMqHelper rabbitMqHelper;
 
     @Transactional
     @Override
@@ -196,7 +200,10 @@ public class ILearningLessonServiceImpl extends ServiceImpl<LearningLessonMapper
         Integer weekTotalPlan=getBaseMapper().queryTotalPlan(userId);
         result.setWeekTotalPlan(weekTotalPlan);
         //TODO 3.3 本周学习积分
-
+        rabbitMqHelper.send(MqConstants.Exchange.LEARNING_EXCHANGE,
+                MqConstants.Key.LEARN_SECTION,
+                userId
+        );
         //4.查询分页数据
         //4.1分页查询课表信息以及学习计划信息
         Page<LearningLesson> page = lambdaQuery()

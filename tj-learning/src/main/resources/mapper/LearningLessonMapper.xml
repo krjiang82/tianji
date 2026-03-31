@@ -19,9 +19,10 @@
             <result property="updateTime" column="update_time" />
     </resultMap>
 
-    <sql id="Base_Column_List">
-        id,user_id,course_id,status,week_freq,plan_status,
-        learned_sections,latest_section_id,latest_learn_time,create_time,expire_time,
-        update_time
-    </sql>
+    <select id="queryTotalPlan" resultType="java.lang.Integer">
+        SELECT SUM(week_freq)
+        FROM learning_lesson
+        WHERE user_id = #{userId}
+          AND plan_status = 1 AND status IN (0, 1)
+    </select>
 </mapper>

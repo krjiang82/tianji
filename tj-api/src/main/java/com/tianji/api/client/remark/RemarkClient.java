@@ -7,8 +7,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.Set;
 
-@FeignClient(value = "remark-service",fallbackFactory = RemarkClientFallback.class)
+@FeignClient(value = "remark-service", fallbackFactory = RemarkClientFallback.class)
 public interface RemarkClient {
     @GetMapping("/likes/list")
-     Set<Long> isBizLiked(@RequestParam("bizIds") Iterable<Long> bizIds);
+    Set<Long> isBizLiked(@RequestParam("bizIds") Iterable<Long> bizIds);
 }

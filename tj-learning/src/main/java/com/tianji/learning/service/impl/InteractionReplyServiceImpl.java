@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.tianji.api.client.remark.RemarkClient;
 import com.tianji.api.client.user.UserClient;
 import com.tianji.api.dto.user.UserDTO;
+import com.tianji.common.autoconfigure.mq.RabbitMqHelper;
+import com.tianji.common.constants.MqConstants;
 import com.tianji.common.domain.dto.PageDTO;
 import com.tianji.common.exceptions.BadRequestException;
 import com.tianji.common.utils.BeanUtils;
@@ -19,6 +21,7 @@ import com.tianji.learning.domain.vo.ReplyVO;
 import com.tianji.learning.enums.QuestionStatus;
 import com.tianji.learning.mapper.InteractionQuestionMapper;
 import com.tianji.learning.mapper.InteractionReplyMapper;
+import com.tianji.learning.mq.message.SignInMessage;
 import com.tianji.learning.service.IInteractionReplyService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
@@ -50,6 +53,8 @@ public class InteractionReplyServiceImpl extends ServiceImpl<InteractionReplyMap
     private final InteractionQuestionMapper questionMapper;
 
     private final RemarkClient  remarkClient;
+
+    private final RabbitMqHelper rabbitMqHelper;
 
     @Override
     public void hiddenReplyAdmin(Long id, Boolean hidden) {
@@ -96,6 +101,10 @@ public class InteractionReplyServiceImpl extends ServiceImpl<InteractionReplyMap
                     .setSql(isAnswer,"answer_times=answer_times+1");
             questionMapper.update(null,updateWrapper);
         //4.TODO 尝试累加积分
+        rabbitMqHelper.send(MqConstants.Exchange.LEARNING_EXCHANGE,
+                MqConstants.Key.WRITE_REPLY,
+                userId
+        );
 
     }
 
