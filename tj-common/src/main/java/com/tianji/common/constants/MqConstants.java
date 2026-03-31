@@ -27,6 +27,7 @@ public interface MqConstants {
 
         /*促销有关的交换机*/
         String PROMOTION_EXCHANGE = "promotion.topic";
+
     }
     interface Queue {
         String ERROR_QUEUE_TEMPLATE = "error.{}.queue";
