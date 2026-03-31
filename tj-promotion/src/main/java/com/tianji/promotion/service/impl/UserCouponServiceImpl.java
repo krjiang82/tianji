@@ -12,7 +12,9 @@ import com.tianji.common.exceptions.BizIllegalException;
 import com.tianji.common.utils.BeanUtils;
 import com.tianji.common.utils.CollUtils;
 import com.tianji.common.utils.UserContext;
+import com.tianji.promotion.config.RabbitMqConfig;
 import com.tianji.promotion.constants.PromotionConstants;
+import com.tianji.promotion.domain.dto.MessageDTO;
 import com.tianji.promotion.domain.dto.UserCouponDTO;
 import com.tianji.promotion.domain.po.Coupon;
 import com.tianji.promotion.domain.po.ExchangeCode;
@@ -33,7 +35,9 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -207,6 +211,18 @@ public class UserCouponServiceImpl extends ServiceImpl<UserCouponMapper, UserCou
                     .set(ExchangeCode::getStatus, ExchangeCodeStatus.USED)
                     .update();
         }
+        //3.设置延迟消息队列，在优惠券快过期前发送短信提醒
+        //3.1计算延迟时间，提前一小时提醒
+        long entime = coupon.getTermEndTime().toEpochSecond(ZoneOffset.ofHours(8));
+        long now = LocalDateTime.now().toEpochSecond(ZoneOffset.ofHours(8));
+        long remain=60*60;
+        long delay=entime-now-remain;
+        if(delay>0){
+            // 3.2发送延迟消息
+            mqHelper.sendDelayMessage
+                    (RabbitMqConfig.DELAY_EXCHANGE,RabbitMqConfig.DELAY_ROUTE_KEY,new MessageDTO(userId,couponId), Duration.ofSeconds(delay));
+        }
+
     }
 
     @Override
