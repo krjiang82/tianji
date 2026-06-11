@@ -11,9 +11,9 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 
-@SpringBootApplication
 @EnableScheduling
 @MapperScan("com.tianji.learning.mapper")
+@SpringBootApplication
 @Slf4j
 public class LearningApplication {
     public static void main(String[] args) throws UnknownHostException {
