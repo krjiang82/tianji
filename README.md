@@ -111,7 +111,3 @@
 
 服务配置通过 Nacos 统一管理（`shared-spring.yaml`、`shared-redis.yaml` 等）。
 
-## 启动
-
-```bash
-mvn clean install -DskipTests
